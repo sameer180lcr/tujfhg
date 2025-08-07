@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InTeRsTeLlAr AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #000000;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --accent-color: #007bff;
+            --hover-color: #f1f3f4;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #404040;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border-color: #404040;
+            --accent-color: #4a9eff;
+            --hover-color: #333333;
+            --shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--text-primary), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Tools Panel in Chat Area */
+        .tools-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tools-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .tool-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+            border-color: var(--accent-color);
+        }
+
+        .tool-card.active {
+            border-color: var(--accent-color);
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .tool-card.main-tool.active {
+            background: linear-gradient(45deg, var(--accent-color), #8a2be2);
+            border-color: transparent;
+        }
+
+        .tool-card .tool-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .tool-card .tool-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .tool-card .tool-desc {
+            font-size: 11px;
+            opacity: 0.8;
+            font-weight: normal;
+        }
+
+        .tool-card.active .tool-desc {
+            opacity: 0.9;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover, .chat-item.active {
+            background: var(--hover-color);
+            border-color: var(--border-color);
+        }
+
+        .chat-item {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .settings-btn {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            background: var(--hover-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .current-mode-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .current-mode-icon {
+            font-size: 20px;
+        }
+
+        .current-mode-text {
+            background: linear-gradient(45deg, var(--text-primary), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+
+        /* Settings Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            margin: 5% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-color);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--text-primary), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .current-mode {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .mode-selector {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <!-- Sidebar Logo Section (UFO) -->
+                <div class="logo" style="display: flex; align-items: center; justify-content: center; gap: 12px;">
+                    <span style="display: flex; align-items: center; justify-content: center; background: #fff; border: 2px solid #667eea; border-radius: 50%; width: 40px; height: 40px; box-shadow: 0 2px 8px #667eea22;">
+                        <svg width="32" height="32" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="14" cy="20" rx="8" ry="3" fill="#A3BFFA"/>
+                            <ellipse cx="14" cy="14" rx="12" ry="5" fill="#667eea"/>
+                            <ellipse cx="14" cy="14" rx="7" ry="3" fill="#fff" opacity="0.7"/>
+                            <circle cx="14" cy="10" r="4" fill="#764ba2"/>
+                            <ellipse cx="14" cy="24" rx="2" ry="0.7" fill="#764ba2" opacity="0.4"/>
+                        </svg>
+                    </span>
+                    <span style="font-size: 22px; font-weight: bold; letter-spacing: 2px; background: linear-gradient(45deg,#667eea,#764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">InTeRsTeLlAr</span>
+                </div>
+                <button class="new-chat-btn" onclick="newChat()">+ New Chat</button>
+            </div>
+            
+            <div class="chat-history" id="chatHistory">
+                <h3 style="padding: 10px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">History</h3>
+                <div class="chat-item active">Welcome Chat</div>
+                <div class="chat-item">Detective Investigation #1</div>
+                <div class="chat-item">Reasoning Problem #2</div>
+                <div class="chat-item">Media Analysis #3</div>
+                <div class="chat-item">Study Session #4</div>
+            </div>
+            
+            <div class="settings-section">
+                <button class="settings-btn" onclick="openSettings()">⚙️ Settings</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="current-mode-display">
+                    <span class="current-mode-icon" id="currentModeIcon">🌌</span>
+                    <span class="current-mode-text" id="currentModeText">InTeRsTeLlAr Mode Active</span>
+                </div>
+            </div>
+
+            <div class="chat-area" id="chatArea">
+                <div class="tools-panel">
+                    <h3 class="tools-title">🛠️ Tools</h3>
+                    <div class="tools-grid">
+                        <div class="tool-card main-tool active" data-mode="interstellar">
+                            <div class="tool-icon">🌌</div>
+                            <div class="tool-name">InTeRsTeLlAr</div>
+                            <div class="tool-desc">Main Mode</div>
+                        </div>
+                        <div class="tool-card" data-mode="detective">
+                            <div class="tool-icon">🔍</div>
+                            <div class="tool-name">Detective</div>
+                            <div class="tool-desc">Investigation</div>
+                        </div>
+                        <div class="tool-card" data-mode="reasoning">
+                            <div class="tool-icon">🧠</div>
+                            <div class="tool-name">Reasoning</div>
+                            <div class="tool-desc">Logic & Analysis</div>
+                        </div>
+                        <div class="tool-card" data-mode="media">
+                            <div class="tool-icon">📺</div>
+                            <div class="tool-name">Media-man</div>
+                            <div class="tool-desc">Content Analysis</div>
+                        </div>
+                        <div class="tool-card" data-mode="student">
+                            <div class="tool-icon">🎓</div>
+                            <div class="tool-name">Student</div>
+                            <div class="tool-desc">Learning</div>
+                        </div>
+                        <div class="tool-card" data-mode="coddy">
+                            <div class="tool-icon">💻</div>
+                            <div class="tool-name">Coddy</div>
+                            <div class="tool-desc">Programming</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="welcome-message">
+                    <div class="welcome-title">InTeRsTeLlAr AI</div>
+                    <div class="current-mode">Currently in: InTeRsTeLlAr Mode</div>
+                    <p>Your advanced AI companion for exploration beyond the ordinary. Select a tool above or start chatting!</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+
+                <div class="input-container">
+                    <textarea id="messageInput" class="message-input" rows="1" placeholder="Type your message..." oninput="toggleSendVoice()"></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()" style="display:none;">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                    <button class="voice-btn" id="voiceBtn" onclick="recordVoice()" style="display:block;background: #f4f4f4; border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: none;">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="3" y="9" width="3" height="10" rx="1.5" fill="#888"/>
+        <rect x="8" y="6" width="3" height="16" rx="1.5" fill="#888"/>
+        <rect x="13" y="3" width="3" height="22" rx="1.5" fill="#888"/>
+        <rect x="18" y="6" width="3" height="16" rx="1.5" fill="#888"/>
+        <rect x="23" y="9" width="3" height="10" rx="1.5" fill="#888"/>
+    </svg>
+</button>
+                    <input type="file" id="audioInput" style="display:none;" accept="audio/*">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            
+            <div class="setting-item">
+                <div>
+                    <strong>Theme</strong>
+                    <div>Switch between light and dark mode</div>
+                </div>
+                <div class="toggle-switch" id="themeToggle" onclick="toggleTheme()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            
+            <div class="setting-item">
+                <div>
+                    <strong>Adaptive Color</strong>
+                    <div>Auto-adjust colors based on time</div>
+                </div>
+                <div class="toggle-switch" id="adaptiveToggle" onclick="toggleAdaptive()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            
+            <div class="setting-item">
+                <div>
+                    <strong>Share Chat History</strong>
+                    <div>Allow sharing of conversation history</div>
+                </div>
+                <div class="toggle-switch" id="shareToggle" onclick="toggleShare()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            
+            <div class="setting-item">
+                <div>
+                    <strong>Auto-save Chats</strong>
+                    <div>Automatically save conversations</div>
+                </div>
+                <div class="toggle-switch active" id="autosaveToggle" onclick="toggleAutosave()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'interstellar';
+        let chatHistory = [];
+        let settings = {
+            darkMode: false,
+            adaptiveColor: false,
+            shareHistory: false,
+            autosave: true
+        };
+
+        // Mode configurations
+        const modes = {
+            interstellar: {
+                name: 'InTeRsTeLlAr Mode',
+                icon: '🌌',
+                description: 'Advanced AI exploration beyond ordinary limits Coming soon'
+            },
+            imagine: {
+                name: 'Imagine Mode',
+                icon: '🖼️',
+                description: 'Image Generator (Pixabay)'
+            },
+            detective: {
+                name: 'Detective Mode',
+                icon: '🔍',
+                description: 'Investigate, analyze, and solve complex problems Coming soon'
+            },
+            reasoning: {
+                name: 'Reasoning Mode',
+                icon: '🧠',
+                description: 'Logical thinking and problem-solving assistance Coming soon'
+            },
+            media: {
+                name: 'Media-man Mode',
+                icon: '📺',
+                description: 'Media analysis and content creation support Coming soon'
+            },
+            student: {
+                name: 'Student Mode',
+                icon: '🎓',
+                description: 'Learning and educational assistance Coming soon'
+            },
+            coddy: {
+                name: 'Coddy Mode',
+                icon: '💻',
+                description: 'Code generation, debugging, and programming assistance Coming soon'
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+        });
+
+        function initializeApp() {
+            updateWelcomeMessage();
+            setupAutoResize();
+        }
+
+        function setupEventListeners() {
+            // Tool cards
+            document.querySelectorAll('.tool-card').forEach(card => {
+                card.addEventListener('click', () => switchMode(card.dataset.mode));
+            });
+
+            // Enter key for sending messages
+            document.getElementById('messageInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Chat history items
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.addEventListener('click', () => selectChat(item));
+            });
+        }
+
+        function setupAutoResize() {
+            const textarea = document.getElementById('messageInput');
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+
+        function switchMode(mode) {
+            if (mode && modes[mode]) {
+                currentMode = mode;
+                
+                // Update active tool card
+                document.querySelectorAll('.tool-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+                document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+                
+                // Update header display
+                document.getElementById('currentModeIcon').textContent = modes[mode].icon;
+                document.getElementById('currentModeText').textContent = `${modes[mode].name} Active`;
+                
+                // Update welcome message
+                updateWelcomeMessage();
+                
+                // Update placeholder
+                const input = document.getElementById('messageInput');
+                input.placeholder = `Ask ${modes[mode].name} anything...`;
+            }
+        }
+
+        function updateWelcomeMessage() {
+            const chatArea = document.getElementById('chatArea');
+            const mode = modes[currentMode];
+            
+            // Keep tools panel and update welcome message
+            const toolsPanel = chatArea.querySelector('.tools-panel');
+            chatArea.innerHTML = '';
+            chatArea.appendChild(toolsPanel);
+            
+            const welcomeDiv = document.createElement('div');
+            welcomeDiv.className = 'welcome-message';
+            welcomeDiv.innerHTML = `
+                <div class="welcome-title">InTeRsTeLlAr AI</div>
+                <div class="current-mode">Currently in: ${mode.name}</div>
+                <p>${mode.description}</p>
+            `;
+            chatArea.appendChild(welcomeDiv);
+        }
+
+        let selectedTool = 'wikipedia';
+
+        function selectTool(tool) {
+            selectedTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.tool-btn[data-tool="${tool}"]`).classList.add('active');
+            
+            // Update the input placeholder based on the selected tool
+            const inputField = document.getElementById('messageInput');
+            if (tool === 'combined') {
+                inputField.placeholder = "Ask me anything (I'll search Wikipedia, arXiv & Google Scholar)...";
+            } else if (tool === 'wikipedia') {
+                inputField.placeholder = "Ask me anything (I'll search Wikipedia)...";
+            } else if (tool === 'images') {
+                inputField.placeholder = "Describe an image you'd like to see...";
+            } else if (tool === 'stocks') {
+                inputField.placeholder = "Enter a stock symbol (e.g., AAPL, MSFT)...";
+            } else if (tool === 'tts') {
+                inputField.placeholder = "Type something to convert to speech...";
+            }
+            toggleSendVoice();
+        }
+
+        function toggleSendVoice() {
+            const input = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const voiceBtn = document.getElementById('voiceBtn');
+            if (selectedTool === 'voice') {
+                sendBtn.style.display = 'none';
+                voiceBtn.style.display = 'block';
+            } else if (input.value.trim().length > 0) {
+                sendBtn.style.display = 'block';
+                voiceBtn.style.display = 'none';
+            } else {
+                sendBtn.style.display = 'none';
+                voiceBtn.style.display = 'block';
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message && selectedTool !== 'voice') return;
+            if (selectedTool !== 'voice') addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+
+            try {
+                // 1. If message contains 'stock', always use Yahoo Finance
+                if (/stock/i.test(message)) {
+                    const res = await fetch('/api/stock', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ symbol: message })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.longName) {
+                        addMessage(`Stock: ${data.longName}\nMarket Cap: ${data.marketCap}\nP/E Ratio: ${data.peRatio}\nROE: ${data.roe}`, 'ai');
+                        if (data.prices && data.prices.length) addStockChart(data.prices, data.longName);
+                    } else addMessage(data.error || 'No stock data found.', 'ai');
+                    return;
+                }
+                // 2. If in mediaman mode, show news
+                if (currentMode === 'media') {
+                    const res = await fetch('/api/news', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query: message })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.articles && data.articles.length) {
+                        data.articles.forEach(article => addMessage(`<b>${article.title}</b><br>${article.description || ''}<br><a href='${article.url}' target='_blank'>Read more</a>`, 'ai', true));
+                    } else addMessage('No news found.', 'ai');
+                    return;
+                }
+                // 3. If in imagine mode, generate image
+                if (currentMode === 'imagine') {
+                    const res = await fetch('/api/imagine', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query: message })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.image_url) {
+                        addImageMessage(data.image_url, data.caption || message);
+                    } else addMessage(data.error || 'Could not generate image.', 'ai');
+                    return;
+                }
+                // 4. Otherwise, default to Wikipedia
+                const res = await fetch('/api/wikipedia', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: message })
+                });
+                const data = await res.json();
+                if (res.ok && data.summary) {
+                    addMessage(data.summary, 'ai');
+                } else {
+                    addMessage(data.error || 'Sorry, no answer found.', 'ai');
+                }
+            } catch (e) {
+                addMessage('Error connecting to backend.', 'ai');
+            }
+        }
+
+        function addImageMessage(url, caption) {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.innerHTML = `<img src="${url}" alt="image" style="max-width:200px;display:block;"><br><span style="font-size:12px;">${caption}</span>`;
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function addStockChart(prices, title) {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.innerHTML = `<b>${title} (last 6mo)</b><br><canvas id="stockChart${Date.now()}" height="150"></canvas>`;
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            // Use Chart.js if available, else fallback to text
+            if (window.Chart) {
+                const ctx = div.querySelector('canvas').getContext('2d');
+                const labels = prices.map(p => p.Date ? p.Date.split('T')[0] : '');
+                const data = prices.map(p => p.Close);
+                new Chart(ctx, {
+                    type: 'line',
+                    data: { labels, datasets: [{ label: 'Close', data, borderColor: '#007bff', fill: false }] },
+                    options: { responsive: false, plugins: { legend: { display: false } } }
+                });
+            } else {
+                div.innerHTML += '<br>(Chart.js not loaded)';
+            }
+        }
+
+        let mediaRecorder, audioChunks = [], isRecording = false;
+        async function recordVoice() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            if (!isRecording) {
+                // Play TTS prompt before recording
+                const promptText = "What can I help you with today?";
+                try {
+                    const ttsRes = await fetch('/api/tts', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: promptText })
+                    });
+                    if (ttsRes.ok) {
+                        const blob = await ttsRes.blob();
+                        const url = URL.createObjectURL(blob);
+                        const audio = new Audio(url);
+                        audio.play();
+                        audio.onended = () => startRecordingInternal();
+                        return;
+                    }
+                } catch (e) {}
+                // fallback: start recording immediately
+                startRecordingInternal();
+            } else {
+                // Stop recording
+                mediaRecorder.stop();
+                isRecording = false;
+                voiceBtn.classList.remove('recording');
+                animateVoiceBtn(false);
+            }
+        }
+
+        async function startRecordingInternal() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Your browser does not support audio recording.');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    addMessage('Processing voice...', 'user');
+                    const formData = new FormData();
+                    formData.append('audio', audioBlob, 'recording.webm');
+                    try {
+                        // 1. Whisper STT
+                        const res = await fetch('/api/whisper', { method: 'POST', body: formData });
+                        const data = await res.json();
+                        if (res.ok && data.text) {
+                            addMessage(data.text, 'user');
+                            // 2. Wikipedia answer
+                            const wikiRes = await fetch('/api/wikipedia', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ query: data.text })
+                            });
+                            const wikiData = await wikiRes.json();
+                            if (wikiRes.ok && wikiData.summary) {
+                                // 3. TTS
+                                const ttsRes = await fetch('/api/tts', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ text: wikiData.summary })
+                                });
+                                if (ttsRes.ok) {
+                                    const blob = await ttsRes.blob();
+                                    addWaveformAudioMessage(blob, wikiData.summary);
+                                } else {
+                                    addMessage(wikiData.summary, 'ai');
+                                }
+                            } else {
+                                addMessage(wikiData.error || 'No Wikipedia answer found.', 'ai');
+                            }
+                        } else addMessage(data.error || 'Speech recognition failed.', 'ai');
+                    } catch (e) {
+                        addMessage('Error uploading audio.', 'ai');
+                    }
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                voiceBtn.classList.add('recording');
+                animateVoiceBtn(true);
+            } catch (err) {
+                alert('Microphone access denied.');
+            }
+        }
+
+        // Always reply in voice if user types in chatbot while in voice tool
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            try {
+                // Route all questions to Wikipedia endpoint
+                const res = await fetch('/api/wikipedia', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: message })
+                });
+                const data = await res.json();
+                if (res.ok && data.summary) {
+                    // If voice mode is active, reply with TTS + waveform
+                    if (window.voiceModeActive) {
+                        const ttsRes = await fetch('/api/tts', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text: data.summary })
+                        });
+                        if (ttsRes.ok) {
+                            const blob = await ttsRes.blob();
+                            addWaveformAudioMessage(blob, data.summary);
+                        } else {
+                            addMessage(data.summary, 'ai');
+                        }
+                    } else {
+                        addMessage(data.summary, 'ai');
+                    }
+                } else addMessage(data.error || 'Sorry, no answer found.', 'ai');
+            } catch (e) {
+                addMessage('Error connecting to backend.', 'ai');
+            }
+        }
+
+        // Imagine Toggle + Button
+        const inputContainer = document.querySelector('.input-container');
+        const imagineToggleContainer = document.createElement('div');
+        imagineToggleContainer.style.display = 'flex';
+        imagineToggleContainer.style.alignItems = 'center';
+        imagineToggleContainer.style.marginRight = '8px';
+
+        const imagineToggle = document.createElement('input');
+        imagineToggle.type = 'checkbox';
+        imagineToggle.id = 'imagineToggle';
+        imagineToggle.style.marginRight = '4px';
+        imagineToggle.checked = true;
+        const imagineToggleLabel = document.createElement('label');
+        imagineToggleLabel.htmlFor = 'imagineToggle';
+        imagineToggleLabel.textContent = 'Imagine ON';
+        imagineToggleLabel.style.fontSize = '12px';
+        imagineToggleLabel.style.color = '#007bff';
+        imagineToggle.onchange = function() {
+            imagineToggleLabel.textContent = imagineToggle.checked ? 'Imagine ON' : 'Imagine OFF';
+            imagineToggleLabel.style.color = imagineToggle.checked ? '#007bff' : '#aaa';
+        };
+        imagineToggleContainer.appendChild(imagineToggle);
+        imagineToggleContainer.appendChild(imagineToggleLabel);
+
+        const imagineBtn = document.createElement('button');
+        imagineBtn.innerHTML = '<span style="font-size:22px;line-height:1;">🖼️</span>';
+        imagineBtn.title = 'Imagine: Create Image';
+        imagineBtn.style.background = 'transparent';
+        imagineBtn.style.border = 'none';
+        imagineBtn.style.marginRight = '6px';
+        imagineBtn.style.cursor = 'pointer';
+        imagineBtn.style.display = 'flex';
+        imagineBtn.style.alignItems = 'center';
+        imagineBtn.style.justifyContent = 'center';
+        imagineBtn.style.height = '40px';
+        imagineBtn.style.width = '36px';
+        imagineBtn.onclick = async function() {
+            const input = document.getElementById('messageInput');
+            const prompt = input.value.trim();
+            if (!prompt) return;
+            addMessage(prompt, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            if (imagineToggle.checked) {
+                div.innerHTML = `<span style='color:#007bff;font-size:15px;'>Fetching image...</span>`;
+                chatArea.appendChild(div);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                try {
+                    const res = await fetch('/api/imagine', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query: prompt })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.image_url) {
+                        div.innerHTML = `<img src='${data.image_url}' alt='imagine' style='max-width:220px;border-radius:10px;box-shadow:0 2px 12px #007bff44;'><div style='font-size:12px;color:#007bff;margin-top:6px;'>${data.caption || prompt}</div>`;
+                    } else {
+                        div.innerHTML = `<span style='color:#e00;'>${data.error || 'Could not generate image.'}</span>`;
+                    }
+                } catch (e) {
+                    div.innerHTML = `<span style='color:#e00;'>Error connecting to image backend.</span>`;
+                }
+            } else {
+                div.innerHTML = `<span style='color:#aaa;'>Imagine is OFF. No image generated.</span>`;
+                chatArea.appendChild(div);
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        };
+        imagineToggleContainer.appendChild(imagineBtn);
+        inputContainer.insertBefore(imagineToggleContainer, inputContainer.firstChild);
+        inputContainer.insertBefore(imagineBtn, inputContainer.firstChild);
+
+        // Imagine modal
+        function showImagineModal() {
+            let modal = document.getElementById('imagineModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'imagineModal';
+                modal.style.position = 'fixed';
+                modal.style.left = '0';
+                modal.style.top = '0';
+                modal.style.width = '100vw';
+                modal.style.height = '100vh';
+                modal.style.background = 'rgba(0,0,0,0.3)';
+                modal.style.display = 'flex';
+                modal.style.alignItems = 'center';
+                modal.style.justifyContent = 'center';
+                modal.style.zIndex = '2000';
+                modal.innerHTML = `<div style="background:#fff;padding:32px 24px;border-radius:16px;box-shadow:0 4px 24px #0002;min-width:320px;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;">
+                    <h2 style='margin-bottom:18px;'>Imagine an Image</h2>
+                    <input id='imaginePrompt' style='width:260px;padding:10px 12px;border-radius:8px;border:1px solid #ccc;font-size:15px;margin-bottom:12px;' placeholder='Describe your image...'>
+                    <button id='imagineGo' style='padding:10px 18px;background:#007bff;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;'>Generate</button>
+                    <button id='imagineClose' style='margin-top:12px;background:none;border:none;color:#888;font-size:13px;cursor:pointer;'>Cancel</button>
+                </div>`;
+                document.body.appendChild(modal);
+                document.getElementById('imagineGo').onclick = async function() {
+                    const prompt = document.getElementById('imaginePrompt').value.trim();
+                    if (!prompt) return;
+                    modal.style.display = 'none';
+                    document.body.removeChild(modal);
+                    await imagineImage(prompt);
+                };
+                document.getElementById('imagineClose').onclick = function() {
+                    modal.style.display = 'none';
+                    document.body.removeChild(modal);
+                };
+            }
+        }
+
+        async function imagineImage(prompt) {
+            addMessage('Generating image for: ' + prompt, 'user');
+            try {
+                const res = await fetch('/api/imagine', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+                const data = await res.json();
+                if (res.ok && data.image_url) {
+                    addImageMessage(data.image_url, prompt);
+                } else {
+                    addMessage(data.error || 'Could not generate image.', 'ai');
+                }
+            } catch (e) {
+                addMessage('Error connecting to image backend.', 'ai');
+            }
+        }
+
+
+        function animateVoiceBtn(active) {
+            const btn = document.getElementById('voiceBtn');
+            if (active) {
+                btn.style.boxShadow = '0 0 0 4px #007bff44, 0 0 10px #007bff';
+            } else {
+                btn.style.boxShadow = '';
+            }
+        }
+
+        function addWaveformAudioMessage(audioBlob, transcript) {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            const url = URL.createObjectURL(audioBlob);
+            div.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <canvas class="waveform-canvas" width="120" height="40" style="background:transparent;"></canvas>
+                    <audio controls style="display:none;">
+                        <source src="${url}" type="audio/mp3">
+                    </audio>
+                    <button onclick="const a=this.previousElementSibling; a.paused?a.play():a.pause();" style="background:none;border:none;cursor:pointer;">
+                        <svg width="28" height="28" viewBox="0 0 28 28"><polygon points="6,4 22,14 6,24" fill="#007bff"/></svg>
+                    </button>
+                    <span style="font-size:12px;color:#007bff;">(Voice answer)</span>
+                </div>
+                <div style="font-size:13px;color:#555;margin-top:6px;">${transcript}</div>
+            `;
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            // Animate waveform
+            const canvas = div.querySelector('.waveform-canvas');
+            const audio = div.querySelector('audio');
+            drawWaveform(canvas, audio);
+        }
+
+        function drawWaveform(canvas, audio) {
+            const ctx = canvas.getContext('2d');
+            let animationId;
+            function render() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                // Simulate waveform
+                for (let i=0;i<32;i++) {
+                    let h = Math.abs(Math.sin(Date.now()/250 + i))*18+8+Math.random()*3;
+                    ctx.fillStyle = i%2===0 ? '#007bff' : '#e0e8ff';
+                    ctx.fillRect(i*3+2, 38-h, 2, h);
+                }
+                animationId = requestAnimationFrame(render);
+            }
+            audio.onplay = ()=>{ animationId = requestAnimationFrame(render); };
+            audio.onpause = audio.onended = ()=>{ cancelAnimationFrame(animationId); ctx.clearRect(0,0,canvas.width,canvas.height); };
+        }
+
+        function addAudioMessage(audioBlob, transcript) {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            const url = URL.createObjectURL(audioBlob);
+            div.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <button onclick="this.nextElementSibling.paused ? this.nextElementSibling.play() : this.nextElementSibling.pause();" style="background:none;border:none;cursor:pointer;">
+                        <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                            <rect x="10" y="20" width="4" height="8" rx="2" fill="#888"/>
+                            <rect x="18" y="16" width="4" height="16" rx="2" fill="#888"/>
+                            <rect x="26" y="22" width="4" height="10" rx="2" fill="#888"/>
+                            <rect x="34" y="18" width="4" height="14" rx="2" fill="#888"/>
+                        </svg>
+                    </button>
+                    <audio controls style="display:none;">
+                        <source src="${url}" type="audio/mp3">
+                    </audio>
+                    <span style="font-size:12px;color:#888;">(Voice answer)</span>
+                </div>
+                <div style="font-size:13px;color:#555;margin-top:6px;">${transcript}</div>
+            `;
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Default tool
+        selectTool('wikipedia');
+
+
+        function addMessage(text, sender) {
+            const chatArea = document.getElementById('chatArea');
+            // Remove welcome message if present but keep tools panel
+            const welcomeMsg = chatArea.querySelector('.welcome-message');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            // Save to history
+            chatHistory.push({ text, sender, mode: currentMode, timestamp: Date.now() });
+        }
+
+        // Typing animation for AI answers
+        function addTypingMessage(text) {
+            const chatArea = document.getElementById('chatArea');
+            // Remove welcome message if present but keep tools panel
+            const welcomeMsg = chatArea.querySelector('.welcome-message');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // Create a span for the blinking cursor
+            const cursorSpan = document.createElement('span');
+            cursorSpan.className = 'blinking-cursor';
+            cursorSpan.textContent = '|';
+            messageDiv.appendChild(cursorSpan);
+
+            let i = 0;
+            function typeChar() {
+                if (i <= text.length) {
+                    messageDiv.childNodes[0].textContent = text.slice(0, i);
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    i++;
+                    setTimeout(typeChar, 28 + Math.random()*40); // slower, more realistic
+                } else {
+                    cursorSpan.remove();
+                    // Save to history after full message
+                    chatHistory.push({ text, sender: 'ai', mode: currentMode, timestamp: Date.now() });
+                }
+            }
+            // Use a span for the text so cursor is always at end
+            const textSpan = document.createElement('span');
+            messageDiv.insertBefore(textSpan, cursorSpan);
+            typeChar();
+        }
+
+        // Blinking cursor CSS
+        const style = document.createElement('style');
+        style.innerHTML = `.blinking-cursor { display:inline-block; width:1ch; animation: blink 1s steps(2, start) infinite; color:#007bff; font-weight: bold;}
+        @keyframes blink { to { visibility: hidden; } }`;
+        document.head.appendChild(style);
+
+        function generateResponse(message) {
+            const mode = modes[currentMode];
+            const responses = {
+                interstellar: [
+                    "Exploring the vast possibilities of your query across dimensions of knowledge...",
+                    "Navigating through the stellar network of information to provide you with insights...",
+                    "Analyzing your request through the lens of infinite possibilities..."
+                ],
+                detective: [
+                    "Investigating the clues in your question... The evidence points to several possibilities.",
+                    "After careful analysis of the available information, here's what I've uncovered...",
+                    "Let me examine this case systematically and present my findings..."
+                ],
+                reasoning: [
+                    "Let me break down this problem step by step using logical reasoning...",
+                    "Applying systematic thinking to analyze your question thoroughly...",
+                    "Using deductive reasoning to arrive at the most logical conclusion..."
+                ],
+                media: [
+                    "Analyzing the media landscape and content trends related to your query...",
+                    "From a media perspective, here's my take on your question...",
+                    "Examining this through the lens of modern media and communication..."
+                ],
+                student: [
+                    "Let me explain this in a clear, educational manner that's easy to understand...",
+                    "Here's a comprehensive breakdown to help you learn about this topic...",
+                    "I'll guide you through this step-by-step for better understanding..."
+                ],
+                coddy: [
+                    "Let me analyze this code problem and provide you with a solution...",
+                    "Here's the code implementation with detailed explanations...",
+                    "I'll debug this step-by-step and show you the optimized approach..."
+                ]
+            };
+            
+            const modeResponses = responses[currentMode] || responses.interstellar;
+            return modeResponses[Math.floor(Math.random() * modeResponses.length)];
+        }
+
+        function newChat() {
+            chatHistory = [];
+            
+            // Reset chat area with tools panel
+            const chatArea = document.getElementById('chatArea');
+            chatArea.innerHTML = `
+                <div class="tools-panel">
+                    <h3 class="tools-title">🛠️ Tools</h3>
+                    <div class="tools-grid">
+                        <div class="tool-card main-tool active" data-mode="interstellar">
+                            <div class="tool-icon">🌌</div>
+                            <div class="tool-name">InTeRsTeLlAr</div>
+                            <div class="tool-desc">Main Mode</div>
+                        </div>
+                        <div class="tool-card" data-mode="detective">
+                            <div class="tool-icon">🔍</div>
+                            <div class="tool-name">Detective</div>
+                            <div class="tool-desc">Investigation</div>
+                        </div>
+                        <div class="tool-card" data-mode="reasoning">
+                            <div class="tool-icon">🧠</div>
+                            <div class="tool-name">Reasoning</div>
+                            <div class="tool-desc">Logic & Analysis</div>
+                        </div>
+                        <div class="tool-card" data-mode="media">
+                            <div class="tool-icon">📺</div>
+                            <div class="tool-name">Media-man</div>
+                            <div class="tool-desc">Content Analysis</div>
+                        </div>
+                        <div class="tool-card" data-mode="student">
+                            <div class="tool-icon">🎓</div>
+                            <div class="tool-name">Student</div>
+                            <div class="tool-desc">Learning</div>
+                        </div>
+                        <div class="tool-card" data-mode="coddy">
+                            <div class="tool-icon">💻</div>
+                            <div class="tool-name">Coddy</div>
+                            <div class="tool-desc">Programming</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            updateWelcomeMessage();
+            
+            // Re-setup tool card listeners
+            document.querySelectorAll('.tool-card').forEach(card => {
+                card.addEventListener('click', () => switchMode(card.dataset.mode));
+            });
+            
+            // Add new chat to history
+            const historyDiv = document.getElementById('chatHistory');
+            const newChatItem = document.createElement('div');
+            newChatItem.className = 'chat-item active';
+            newChatItem.textContent = `${modes[currentMode].name} Chat #${historyDiv.children.length}`;
+            
+            // Remove active from others
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            historyDiv.insertBefore(newChatItem, historyDiv.children[1]); // Insert after the "History" header
+            newChatItem.addEventListener('click', () => selectChat(newChatItem));
+        }
+
+        function selectChat(chatItem) {
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            chatItem.classList.add('active');
+            
+            // Here you would load the specific chat history
+            updateWelcomeMessage();
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'block';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function toggleTheme() {
+            const toggle = document.getElementById('themeToggle');
+            const body = document.body;
+            
+            settings.darkMode = !settings.darkMode;
+            toggle.classList.toggle('active');
+            
+            if (settings.darkMode) {
+                body.setAttribute('data-theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+            }
+        }
+
+        function toggleAdaptive() {
+            const toggle = document.getElementById('adaptiveToggle');
+            settings.adaptiveColor = !settings.adaptiveColor;
+            toggle.classList.toggle('active');
+            
+            if (settings.adaptiveColor) {
+                // Implement adaptive color based on time
+                const hour = new Date().getHours();
+                if (hour < 6 || hour > 18) {
+                    document.body.setAttribute('data-theme', 'dark');
+                } else {
+                    document.body.setAttribute('data-theme', 'light');
+                }
+            }
+        }
+
+        function toggleShare() {
+            const toggle = document.getElementById('shareToggle');
+            settings.shareHistory = !settings.shareHistory;
+            toggle.classList.toggle('active');
+        }
+
+        function toggleAutosave() {
+            const toggle = document.getElementById('autosaveToggle');
+            settings.autosave = !settings.autosave;
+            toggle.classList.toggle('active');
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('settingsModal');
+            if (e.target === modal) {
+                closeSettings();
+            }
+        });
+    </script>
+</body>
+</html>
